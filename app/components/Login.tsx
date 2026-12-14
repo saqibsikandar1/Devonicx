@@ -48,7 +48,7 @@ const Login: React.FC<AllowanceInputProps> = ({
           setUserId(result.data.userId))
         : setLoginError(result.data.error);
       setPasswordError(""), setUsernameError("");
-      dispatch(setParentAdminR(username === "parentadmin" ? true : false));
+      dispatch(setParentAdminR(Boolean(result.data.admin)));
     } catch (error: any) {
       error.inner
         ? error.inner[0].path === "username"
