@@ -19,7 +19,11 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Incorrect Password" });
       } else {
         jwt.sign(userData, securityKey, { expiresIn: "1h" });
-        let dataToSend = { msg: "token", userId: loginData.id };
+        let dataToSend = {
+          msg: "token",
+          userId: loginData.id,
+          admin: Boolean(loginData.admin),
+        };
         return new Response(JSON.stringify(dataToSend), {
           headers: { "Set-Cookie": setTokenToCookies(userData) },
         });
