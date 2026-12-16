@@ -63,18 +63,16 @@ export function sanitizeRows(rows: unknown): ExpenseRow[] {
   });
 }
 
-// Starting sheet for a new month: same people and fixed amounts,
-// with the month-specific figures (deductions, commission, paid total,
-// cheque status) cleared.
+// Starting sheet for a new month: an exact copy of the previous month,
+// except cheque status and highlights, since nothing is paid yet.
 export function rowsForNewMonth(previous: ExpenseRow[]): ExpenseRow[] {
-  return previous.map((r) => ({
-    ...r,
-    advance: "",
-    commission: "",
-    total: "",
-    cheque: "",
-    highlight: false,
-  }));
+  return previous.map((r) => ({ ...r, cheque: "", highlight: false }));
+}
+
+export function addMonths(month: string, n: number): string {
+  const [y, m] = month.split("-").map(Number);
+  const d = new Date(y, m - 1 + n, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
 const row = (

@@ -4,6 +4,10 @@ import { getCurrentUser } from "@/app/server/currentUser";
 import {
   DECEMBER_2026,
   MONTH_RE,
+  addMonths,
+  currentMonth,
+  monthLabel,
+  rowsForNewMonth,
   sanitizeRows,
 } from "@/app/functions/officeExpenses";
 
@@ -72,7 +76,28 @@ export async function GET(req: Request) {
     if (!MONTH_RE.test(month)) {
       return NextResponse.json({ error: "Invalid month" }, { status: 400 });
     }
-    const record = await prisma.officeExpenses.findUnique({ where: { month } });
+    let record = await prisma.officeExpenses.findUnique({ where: { month } });
+    // A month that hasn't been started yet (up to next month) is created
+    // automatically as a copy of the latest earlier month.
+    if (!record && month <= addMonths(currentMonth(), 1)) {
+      const previous = await prisma.officeExpenses.findFirst({
+        where: { month: { lt: month } },
+        orderBy: { month: "desc" },
+      });
+      if (previous) {
+        const rows = rowsForNewMonth(sanitizeRows(JSON.parse(previous.data)));
+        await prisma.officeExpenses
+          .create({
+            data: {
+              month,
+              data: JSON.stringify(rows),
+              updatedBy: `Copied from ${monthLabel(previous.month)}`,
+            },
+          })
+          .catch(() => {}); // created by a parallel request
+        record = await prisma.officeExpenses.findUnique({ where: { month } });
+      }
+    }
     if (!record) return NextResponse.json({ month, rows: null });
     return NextResponse.json({
       month,
