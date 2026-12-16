@@ -10,6 +10,7 @@ import { RootState } from "@/app/store";
 import { setAdminR, setFormsR, setUserNameR } from "@/app/store/Global";
 import {
   ExpenseRow,
+  addMonths,
   currentMonth,
   emptyRow,
   formatAmount,
@@ -116,7 +117,11 @@ export default function OfficeExpenses() {
   }, [rows]);
 
   const previousMonth = savedMonths.find((m) => m < month);
-  const monthOptions = Array.from(new Set([month, currentMonth(), ...savedMonths])).sort().reverse();
+  const monthOptions = Array.from(
+    new Set([month, currentMonth(), addMonths(currentMonth(), 1), ...savedMonths])
+  )
+    .sort()
+    .reverse();
 
   function changeMonth(next: string) {
     if (!next || next === month) return;
@@ -156,7 +161,7 @@ export default function OfficeExpenses() {
       setDirty(true);
       setMessage({
         ok: true,
-        text: `Copied names and amounts from ${monthLabel(previousMonth)}. Commission, deductions, totals and cheque status are cleared. Click Save when ready.`,
+        text: `Copied everything from ${monthLabel(previousMonth)} (cheque status cleared). Click Save when ready.`,
       });
     } catch {
       setMessage({ ok: false, text: "Could not copy the previous month." });
@@ -212,7 +217,6 @@ export default function OfficeExpenses() {
               {monthOptions.map((m) => (
                 <option key={m} value={m}>
                   {monthLabel(m)}
-                  {savedMonths.includes(m) ? "" : " (not started)"}
                 </option>
               ))}
             </select>
@@ -366,7 +370,9 @@ export default function OfficeExpenses() {
                     {dirty
                       ? "Unsaved changes"
                       : meta.updatedAt
-                      ? `Last saved by ${meta.updatedBy || "—"} on ${new Date(meta.updatedAt).toLocaleString()}`
+                      ? /^(Copied|Imported)/.test(meta.updatedBy || "")
+                        ? `${meta.updatedBy} on ${new Date(meta.updatedAt).toLocaleString()}`
+                        : `Last saved by ${meta.updatedBy || "—"} on ${new Date(meta.updatedAt).toLocaleString()}`
                       : ""}
                   </span>
                   <button
