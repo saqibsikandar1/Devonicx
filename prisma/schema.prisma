@@ -43,3 +43,11 @@ model attendanceRecords {
   checkInTime  String
   checkOutTime String
 }
+
+model officeExpenses {
+  id        Int      @id @default(autoincrement())
+  month     String   @unique @db.VarChar(7)
+  data      String   @db.LongText
+  updatedBy String   @default("")
+  updatedAt DateTime @default(now()) @updatedAt
+}
